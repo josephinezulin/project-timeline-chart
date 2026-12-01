@@ -49,11 +49,12 @@ const sample=(()=>{const t=new Date(todayUTC8()+'T00:00:00Z'),mon=plus(t,-(t.get
   ['金流串接（等廠商回覆）','開發',0,9,null,'暫停/待定',20,'#1769e0'],
   ['測試與上線','上線',14,25,null,'未開始',0,'#e5484d'],
  ].map(x=>({task:x[0],category:x[1],start:d(x[2]),end:d(x[3]),actualEnd:d(x[4]),status:x[5],progress:x[6],color:x[7],visible:true}))})();
-let rows;try{rows=JSON.parse(localStorage.getItem(KEY))||structuredClone(sample);if(!Array.isArray(rows))throw Error()}catch(e){rows=structuredClone(sample)}
+// First visit starts empty; the sample is one click away in the ⓘ help panel.
+let rows;try{rows=JSON.parse(localStorage.getItem(KEY))||[];if(!Array.isArray(rows))throw Error()}catch(e){rows=[]}
 const $=id=>document.getElementById(id);
 function todayUTC8(){return new Date(Date.now()+8*3600000).toISOString().slice(0,10)}
 $('today').value=todayUTC8();$('today').addEventListener('input',()=>renderChart());const fields=['task','category','start','end','actualEnd','status','progress'];
-const TITLE_KEY=KEY+'-title';let projectTitle='';try{const st=localStorage.getItem(TITLE_KEY);projectTitle=st!==null?st:localStorage.getItem(KEY)===null?SAMPLE_TITLE:''}catch{}
+const TITLE_KEY=KEY+'-title';let projectTitle='';try{const st=localStorage.getItem(TITLE_KEY);projectTitle=st!==null?st:''}catch{}
 function setTitle(t){projectTitle=t;try{localStorage.setItem(TITLE_KEY,t)}catch{}const el=$('projTitle');if(el&&el.value!==t)el.value=t}
 function save(){scheduleWrite();try{localStorage.setItem(KEY,JSON.stringify(rows))}catch(e){notice('⚠ 瀏覽器禁止暫存')}}
 function date(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return null;let d=new Date(s+'T00:00:00Z');return Number.isNaN(+d)?null:d}
@@ -204,7 +205,7 @@ function renderChart(){
  const shown=rows.filter(r=>r.visible!==false);
  refreshDerived(shown);
  $('copyPng').disabled=$('download').disabled=!shown.length;
- if(!shown.length){$('preview').innerHTML='<div class="emptyChart">尚無任務</div>';return}
+ if(!shown.length){$('preview').innerHTML='<div class="emptyChart">尚無任務：在上方按「新增一列」開始填寫，或按右上角 ⓘ 載入範例看看</div>';return}
  const tDay=todayDate(),valid=shown.filter(span);
  let min=valid.length?new Date(Math.min(...valid.map(r=>+span(r).s))):tDay;
  let max=valid.length?new Date(Math.max(...valid.map(r=>{const L=late(r,tDay),ae=date(r.actualEnd);return Math.max(+span(r).e,L?+L.to:0,ae?+ae:0)}))):plus(min,48);
